@@ -1,0 +1,31 @@
+﻿项目,类型,经度,纬度,检测时间,置信度,备注,操作,缩略图,图片名,图片路径
+上海市道路检测项目5,pavement void,121.448422,31.240211,2026-05-19 14:37:19,0.92,项目2-点位12,,,image5_104_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_104_20260521_164143.png
+上海市道路检测项目5,pavement void,121.464900,31.242961,2026-05-19 13:37:19,0.89,项目2-点位4,,,image5_46_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_46_20260521_164143.png
+上海市道路检测项目3,void,121.494313,31.245316,2026-05-18 13:37:19,0.90,项目2-点位33,,,image5_16_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_16_20260521_164143.png
+上海市道路检测项目3,void,121.420918,31.243243,2026-05-17 21:37:19,0.87,项目2-点位23,,,image5_22_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_22_20260521_164143.png
+上海市道路检测项目2,pavement void,121.459939,31.253081,2026-05-14 13:37:19,0.80,项目2-点位171,,,image5_21_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_21_20260521_164143.png
+上海市道路检测项目5,pavement void,121.460615,31.206385,2026-05-13 01:37:19,0.95,项目2-点位26,,,image5_102_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_102_20260521_164143.png
+上海市道路检测项目4,well,121.487000,31.235000,2026-05-11 16:26:03,0.69,示例风险点位 10,,,image5_26_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_26_20260521_164143.png
+上海市道路检测项目6,void,121.427737,31.250850,2026-05-11 05:37:19,0.92,项目2-点位7,,,image5_33_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_33_20260521_164143.png
+上海市道路检测项目3,void,121.432799,31.240829,2026-05-10 14:37:19,0.78,项目2-点位21,,,image5_39_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_39_20260521_164143.png
+上海市道路检测项目3,void,121.443737,31.258123,2026-05-09 03:37:19,0.92,项目2-点位49,,,image5_34_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_34_20260521_164143.png
+上海市道路检测项目5,pipe,121.452093,31.203971,2026-05-08 02:37:19,0.89,项目2-点位16,,,image5_3_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_3_20260521_164143.png
+上海市道路检测项目2,pipe,121.499162,31.238400,2026-05-07 05:37:19,0.90,项目2-点位14,,,image5_11_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_11_20260521_164143.png
+上海市道路检测项目2,void,121.496585,31.259725,2026-05-07 03:37:19,0.83,项目2-点位48,,,image1_10_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image1_10_20260521_164143.png
+上海市道路检测项目5,void,121.489959,31.204523,2026-05-06 16:37:19,0.89,项目2-点位44,,,image5_35_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_35_20260521_164143.png
+上海市道路检测项目4,pipe,121.478918,31.240602,2026-05-06 05:37:19,0.92,项目2-点位2,,,image5_15_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_15_20260521_164143.png
+上海市道路检测项目1,pipe,121.431170,31.244699,2026-05-05 16:37:19,0.93,项目2-点位18,,,image5_13_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_13_20260521_164143.png
+上海市道路检测项目1,void,121.484000,31.234000,2026-05-05 16:26:03,0.90,示例风险点位 10,,,image5_40_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_40_20260521_164143.png
+上海市道路检测项目4,pipe,121.495748,31.209908,2026-05-04 17:37:19,0.90,项目2-点位32,,,image5_14_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_14_20260521_164143.png
+上海市道路检测项目1,void,121.482500,31.233500,2026-05-02 16:26:03,0.90,示例风险点位 10,,,image5_32_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_32_20260521_164143.png
+上海市道路检测项目4,void,121.445088,31.203009,2026-04-30 09:37:19,0.92,项目2-点位50,,,image5_43_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_43_20260521_164143.png
+上海市道路检测项目2,void,121.494841,31.234263,2026-04-30 01:37:19,0.91,项目2-点位39,,,image5_41_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_41_20260521_164143.png
+上海市道路检测项目2,void,121.481000,31.233000,2026-04-29 16:26:03,0.91,示例风险点位 10,,,image5_37_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_37_20260521_164143.png
+上海市道路检测项目7,pavement void,121.420172,31.223425,2026-04-28 12:37:19,0.66,项目2-点位47,,,image5_20_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_20_20260521_164143.png
+上海市道路检测项目2,pipe,121.489319,31.222808,2026-04-28 09:37:19,0.92,项目2-点位11,,,image5_18_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_18_20260521_164143.png
+上海市道路检测项目5,pipe,121.479500,31.232500,2026-04-26 16:26:03,0.86,示例风险点位 10,,,image5_10_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_10_20260521_164143.png
+上海市道路检测项目2,void,121.458851,31.212825,2026-04-23 22:37:19,0.84,项目2-点位46,,,image5_31_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_31_20260521_164143.png
+上海市道路检测项目1,pavement void,121.478000,31.232000,2026-04-23 16:26:03,0.95,示例风险点位 10,,,image5_103_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_103_20260521_164143.png
+上海市道路检测项目3,void,121.478379,31.232174,2026-04-22 00:37:19,0.85,项目2-点位8,,,image5_45_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_45_20260521_164143.png
+上海市道路检测项目2,pipe,121.460613,31.211935,2026-04-21 14:37:19,0.92,项目2-点位27,,,image5_19_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_19_20260521_164143.png
+上海市道路检测项目2,void,121.451919,31.240301,2026-04-21 13:37:19,0.85,项目2-点位34,,,image5_2_20260521_164143.png,D:\Data For Software\Python Project\RS\Lidar\UI\reports\image5_2_20260521_164143.png

@@ -1,0 +1,10 @@
+void
+pavement void
+water-rich void
+pipe
+well
+box
+culvert
+iron
+loosely soil
+wire

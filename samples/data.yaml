@@ -1,0 +1,17 @@
+# 数据集配置
+path: D:\Data For Software\Claude Code Projects\GPR-YOLOv11-RoadDefect\samples
+train: images/train
+val: images/val
+
+# 类别
+names:
+  - void
+  - pavement void
+  - water-rich void
+  - pipe
+  - well
+  - box
+  - culvert
+  - iron
+  - loosely soil
+  - wire

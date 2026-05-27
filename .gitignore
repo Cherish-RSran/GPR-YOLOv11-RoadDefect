@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.pyo
+*.egg-info/
+*.egg
+dist/
+build/
+*.spec
+
+# IDE
+.idea/
+.vscode/
+
+# Training output
+models/train/
+
+# Dataset cache
+samples/labels/*.cache
+
+# OS
+Thumbs.db
+.DS_Store

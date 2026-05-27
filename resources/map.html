@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Microsoft YaHei',sans-serif}
+#map{width:100%;height:100%}
+/* 回中按钮 - 右上角 */
+.reset-btn{
+  position:absolute;top:10px;right:10px;z-index:1000;
+  width:34px;height:34px;background:#fff;border:2px solid rgba(0,0,0,0.2);
+  border-radius:4px;cursor:pointer;display:flex;justify-content:center;align-items:center;
+  font-size:18px;color:#333;box-shadow:0 1px 5px rgba(0,0,0,0.15);line-height:1;
+}
+.reset-btn:hover{background:#f4f4f4}
+/* 底图切换 - 右下角下拉 */
+.layer-dropdown{
+  position:absolute;bottom:20px;right:10px;z-index:1000;
+}
+.layer-dropbtn{
+  padding:6px 14px;font-size:12px;cursor:pointer;border:2px solid rgba(0,0,0,0.2);
+  background:#fff;color:#555;border-radius:4px;min-width:72px;
+  box-shadow:0 1px 5px rgba(0,0,0,0.15);
+}
+.layer-dropbtn:hover{background:#f4f4f4}
+.layer-dropdown-content{
+  display:none;position:absolute;bottom:100%;left:0;right:0;margin-bottom:4px;
+  background:#fff;border-radius:4px;border:2px solid rgba(0,0,0,0.2);
+  box-shadow:0 1px 5px rgba(0,0,0,0.15);overflow:hidden;
+}
+.layer-dropdown-content button{
+  display:block;width:100%;padding:6px 14px;font-size:12px;cursor:pointer;
+  border:none;background:#fff;color:#555;
+}
+.layer-dropdown-content button:hover{background:#f4f4f4}
+.layer-dropdown-content button.active{background:#1abc9c;color:#fff;font-weight:bold}
+.layer-dropdown-content button:not(:last-child){border-bottom:1px solid #eee}
+/* 隐藏 Leaflet 版权信息 */
+.leaflet-control-attribution{display:none!important}
+/* popup */
+.risk-popup .popup-title{font-size:14px;font-weight:bold;color:#2c3e50;margin-bottom:6px}
+.risk-popup .popup-row{font-size:12px;color:#555;margin:2px 0}
+.risk-popup .popup-label{color:#888}
+.risk-popup .popup-image{display:block;max-width:100px;max-height:80px;margin:4px auto 0;border-radius:4px;cursor:pointer;border:1px solid #ddd}
+.risk-popup .popup-image:hover{opacity:0.8}
+#image-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;overflow:hidden;cursor:pointer}
+#overlay-image{position:fixed;border-radius:8px;cursor:grab;user-select:none;-webkit-user-select:none;transform-origin:0 0}
+#overlay-image.dragging{cursor:grabbing}
+.leaflet-popup-content{margin:8px 12px}
+/* 标记点 hover 浮动效果 */
+@keyframes marker-jump{
+  0%,100%{top:0;filter:drop-shadow(0 0 3px rgba(0,0,0,0.2))}
+  50%{top:-5px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.35))}
+}
+.marker-hover{animation:marker-jump 0.5s ease-in-out infinite;z-index:10000!important}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<button class="reset-btn" onclick="requestResetCenter()" title="回到初始位置">🏠</button>
+<div class="layer-dropdown">
+  <button class="layer-dropbtn" id="layer-dropbtn" onclick="toggleDropdown(event)">矢量 ▾</button>
+  <div class="layer-dropdown-content" id="layer-options">
+    <button data-type="vec" class="active" onclick="switchLayer('vec')">矢量</button>
+    <button data-type="sat" onclick="switchLayer('sat')">卫星</button>
+  </div>
+</div>
+<div id="image-overlay"><img id="overlay-image" src="" alt="放大图片"></div>
+<script>
+var map=null,markers=null,bridge=null,currentData=[],pendingData=null;
+var vecLayer=null,satLayer=null,labelLayer=null,activeLayer='vec';
+var DEFAULT_CENTER=[31.2304,121.4737],DEFAULT_ZOOM=12,DBLCLICK_ZOOM=20;
+
+var PROJECT_PALETTE=['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#34495e','#d35400','#2980b9'];
+var PROJECT_COLORS={};
+function getProjectColor(project){
+  if(!project)return PROJECT_PALETTE[0];
+  if(!PROJECT_COLORS[project])PROJECT_COLORS[project]=PROJECT_PALETTE[Object.keys(PROJECT_COLORS).length%PROJECT_PALETTE.length];
+  return PROJECT_COLORS[project];
+}
+function makeIcon(project){
+  var c=getProjectColor(project);
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36"><path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.3 21.7 0 14 0z" fill="'+c+'" stroke="#fff" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>';
+  return L.icon({
+    iconUrl:'data:image/svg+xml;base64,'+btoa(svg),
+    iconSize:[28,36],iconAnchor:[14,36],popupAnchor:[0,-36]
+  });
+}
+
+function tdUrl(layer,key){return 'https://t0.tianditu.gov.cn/'+layer+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+layer+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk='+key;}
+
+function initMap(key){
+  if(map)return;
+  map=L.map('map',{center:DEFAULT_CENTER,zoom:DEFAULT_ZOOM,zoomControl:true,attributionControl:false});
+  // 天地图矢量底图+标注
+  vecLayer=L.layerGroup([
+    L.tileLayer(tdUrl('vec',key),{maxZoom:18,subdomains:['t0','t1','t2','t3','t4','t5','t6','t7']}),
+    L.tileLayer(tdUrl('cva',key),{maxZoom:18,subdomains:['t0','t1','t2','t3','t4','t5','t6','t7']})
+  ]).addTo(map);
+  // 天地图卫星混合+标注
+  satLayer=L.layerGroup([
+    L.tileLayer(tdUrl('img',key),{maxZoom:18,subdomains:['t0','t1','t2','t3','t4','t5','t6','t7']}),
+    L.tileLayer(tdUrl('cia',key),{maxZoom:18,subdomains:['t0','t1','t2','t3','t4','t5','t6','t7']})
+  ]);
+  markers=L.layerGroup().addTo(map);
+  map.on('click',function(){closeDropdown();map.closePopup();});
+  if(pendingData){setMapData(pendingData);}
+  if(bridge){bridge.onMapReady();}
+}
+
+function setMapData(data){
+  currentData=data||[];
+  if(!map){pendingData=data;return;}
+  pendingData=null;
+  markers.clearLayers();
+  (data||[]).forEach(function(item){
+    var lng=parseFloat(item.longitude),lat=parseFloat(item.latitude);
+    if(isNaN(lng)||isNaN(lat))return;
+    var m=L.marker([lat,lng],{icon:makeIcon(item.project)});
+    m.on('mouseover',function(){var e=this._icon;if(e)e.classList.add('marker-hover');this.setZIndexOffset(10000);});
+    m.on('mouseout',function(){var e=this._icon;if(e)e.classList.remove('marker-hover');this.setZIndexOffset(0);});
+    m.on('dblclick',function(e){L.DomEvent.stopPropagation(e);map.setView(e.latlng,DBLCLICK_ZOOM);});
+    var img=item.image_path?'<img class="popup-image" src="'+item.image_path+'" onclick="showFullImage(this.src)" onerror="this.style.display=\'none\'">':'';
+    var note=item.note?'<div class="popup-row"><span class="popup-label">备注：</span>'+item.note+'</div>':'';
+    m.bindPopup(
+      '<div class="risk-popup"><div class="popup-title">'+(item.type||'未知')+'</div>'+
+      '<div class="popup-row"><span class="popup-label">项目：</span>'+(item.project||'-')+'</div>'+
+      '<div class="popup-row"><span class="popup-label">置信度：</span>'+(item.confidence?(item.confidence*100).toFixed(0)+'%':'-')+'</div>'+
+      '<div class="popup-row"><span class="popup-label">时间：</span>'+(item.detection_time||'-')+'</div>'+
+      '<div class="popup-row"><span class="popup-label">坐标：</span>'+lat.toFixed(4)+', '+lng.toFixed(4)+'</div>'+
+      note+img+'</div>',
+    {className:'risk-popup',maxWidth:300});
+    markers.addLayer(m);
+  });
+}
+
+function switchLayer(type){
+  if(type===activeLayer)return;
+  activeLayer=type;
+  var opts=document.getElementById('layer-options').children;
+  for(var i=0;i<opts.length;i++)opts[i].className=opts[i].getAttribute('data-type')===type?'active':'';
+  document.getElementById('layer-dropbtn').textContent=(type==='vec'?'矢量':'卫星')+' ▾';
+  closeDropdown();
+  if(type==='vec'){map.removeLayer(satLayer);map.addLayer(vecLayer);}
+  else{map.removeLayer(vecLayer);map.addLayer(satLayer);}
+}
+function toggleDropdown(e){
+  e.stopPropagation();
+  var d=document.getElementById('layer-options');
+  d.style.display=d.style.display==='block'?'none':'block';
+}
+function closeDropdown(){
+  document.getElementById('layer-options').style.display='none';
+}
+function toggleMarkers(visible){
+  if(!map)return;
+  if(visible&&!map.hasLayer(markers))map.addLayer(markers);
+  else if(!visible&&map.hasLayer(markers))map.removeLayer(markers);
+}
+
+function resetCenter(){
+  if(map&&!map._isDestroyed){map.setView(DEFAULT_CENTER,DEFAULT_ZOOM);}
+}
+function requestResetCenter(){
+  if(bridge){bridge.requestResetCenter();}
+  else{resetCenter();}
+}
+function refreshBaseMap(){
+  if(!map)return;
+  var ts=Date.now();
+  [vecLayer,satLayer].forEach(function(group){
+    if(!group)return;
+    group.eachLayer(function(layer){
+      if(layer._url)layer.setUrl(layer._url.split('_ts=')[0]+'&_ts='+ts);
+    });
+  });
+}
+function flyToRisk(lat,lng){
+  if(map&&!map._isDestroyed)map.flyTo([lat,lng],DBLCLICK_ZOOM,{duration:0.8});
+}
+// 图片查看器缩放与拖拽
+var imgState={s:1,tx:0,ty:0};
+function applyImgTransform(){
+  var img=document.getElementById('overlay-image');
+  img.style.transform='translate('+imgState.tx+'px,'+imgState.ty+'px) scale('+imgState.s+')';
+}
+function resetImgPos(){
+  var img=document.getElementById('overlay-image');
+  if(!img.complete||img.naturalWidth===0)return;
+  var w=window.innerWidth,h=window.innerHeight;
+  var fit=Math.min(w/img.naturalWidth,h/img.naturalHeight,1);
+  imgState.s=fit;
+  imgState.tx=(w-img.naturalWidth*fit)/2;
+  imgState.ty=(h-img.naturalHeight*fit)/2;
+  applyImgTransform();
+}
+document.getElementById('image-overlay').addEventListener('wheel',function(e){
+  e.preventDefault();
+  var d=e.deltaY>0?0.85:1.15;
+  var ns=Math.max(0.1,Math.min(5,imgState.s*d));
+  if(ns===imgState.s)return;
+  var mx=e.clientX,my=e.clientY;
+  imgState.tx=mx-(mx-imgState.tx)*ns/imgState.s;
+  imgState.ty=my-(my-imgState.ty)*ns/imgState.s;
+  imgState.s=ns;
+  applyImgTransform();
+},{passive:false});
+var dragData=null;
+document.getElementById('overlay-image').addEventListener('mousedown',function(e){
+  if(e.button!==0)return;
+  dragData={mx:e.clientX,my:e.clientY,tx:imgState.tx,ty:imgState.ty};
+  this.classList.add('dragging');
+  e.stopPropagation();
+  e.preventDefault();
+});
+document.addEventListener('mousemove',function(e){
+  if(!dragData)return;
+  imgState.tx=dragData.tx+(e.clientX-dragData.mx);
+  imgState.ty=dragData.ty+(e.clientY-dragData.my);
+  applyImgTransform();
+});
+document.addEventListener('mouseup',function(){
+  var img=document.getElementById('overlay-image');
+  if(dragData){img.classList.remove('dragging');dragData=null;}
+});
+document.getElementById('image-overlay').addEventListener('click',function(e){
+  if(e.target===this)this.style.display='none';
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    var ov=document.getElementById('image-overlay');
+    if(ov.style.display==='block'){ov.style.display='none';e.stopPropagation();}
+  }
+},true);
+function showFullImage(src){
+  var img=document.getElementById('overlay-image');
+  img.src=src;
+  img.classList.remove('dragging');
+  document.getElementById('image-overlay').style.display='block';
+  img.onload=function(){resetImgPos();};
+  if(img.complete)resetImgPos();
+}
+
+function setApiKey(key,lat,lng,zoom,dblZoom){
+  if(lat&&lng)DEFAULT_CENTER=[lat,lng];
+  if(zoom>0)DEFAULT_ZOOM=zoom;
+  if(dblZoom>0)DBLCLICK_ZOOM=dblZoom;
+  if(!map&&key&&key!=='your_tianditu_key_here'&&key!==''){initMap(key);return;}
+  if(map&&lat&&lng)map.setView(DEFAULT_CENTER,DEFAULT_ZOOM);
+}
+
+document.addEventListener('click',function(){closeDropdown();});
+
+function initBridge(){
+  if(typeof QWebChannel!=='undefined'&&typeof qt!=='undefined'&&qt.webChannelTransport){
+    try{
+      new QWebChannel(qt.webChannelTransport,function(ch){
+        bridge=ch.objects.pythonBridge;
+        if(bridge){
+          if(map)bridge.onMapReady();
+          bridge.requestInitialData();
+        }
+      });
+    }catch(e){setTimeout(initBridge,200);}
+  }else{setTimeout(initBridge,200);}
+}
+
+(function(){
+  var checkQt=setInterval(function(){
+    if(typeof qt!=='undefined'&&qt.webChannelTransport){clearInterval(checkQt);initBridge();}
+  },100);
+  setTimeout(function(){clearInterval(checkQt);},10000);
+})();
+</script>
+</body>
+</html>
